@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gerador de posts do Instagram</title>
+<style>
+:root{--oliva:#4f5130;--oliva-esc:#3a3b22;--creme:#fbf3e4;--ouro:#c9a24b;--rosa:#e8798f;--verde:#25a244;--borda:#e9e3d3;--muda:#7a7a66}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f3ec;color:#23231b;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{background:var(--oliva);color:var(--creme);padding:18px 16px}
+header h1{margin:0;font-size:1.3rem}header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+.passo{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px;margin:14px 0}
+.passo h2{margin:0 0 4px;font-size:1.1rem;color:var(--oliva-esc)}
+.passo h2 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rosa);color:#fff;font-size:.9rem;margin-right:8px}
+.passo small{display:block;color:var(--muda);margin-bottom:12px}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.opcoes button{font:inherit;padding:11px 16px;border-radius:999px;border:2px solid var(--borda);background:#fff;cursor:pointer;font-size:1rem}
+.opcoes button.on{border-color:var(--oliva);background:var(--oliva);color:#fff;font-weight:700}
+input[type=text]{width:100%;padding:12px 14px;border:2px solid var(--borda);border-radius:12px;font:inherit;font-size:1rem}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:.9rem;color:var(--muda);display:block;margin:10px 0 4px}
+.resultado{background:#fff;border:2px solid var(--verde);border-radius:16px;padding:18px;margin:14px 0}
+.resultado h2{margin:0 0 10px;color:var(--oliva-esc);font-size:1.1rem}
+textarea{width:100%;min-height:210px;padding:12px;border:1px solid var(--borda);border-radius:12px;font:inherit;font-size:.95rem;background:#fafaf5;resize:vertical}
+.copiar{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;background:var(--verde);color:#fff;font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer}
+.copiar.ok{background:var(--oliva)}
+.sec{background:#fff;color:var(--oliva);border:2px solid var(--oliva);padding:10px;font-size:.95rem;font-weight:700;border-radius:12px;cursor:pointer;margin-top:8px;width:100%}
+.como{background:var(--creme);border-radius:14px;padding:14px 18px;font-size:.95rem}
+.como ol{margin:6px 0 0;padding-left:20px}
+.sep{border:0;border-top:3px dashed var(--borda);margin:28px 0 8px}
+</style></head><body>
+<header><div class="wrap" style="padding:0"><h1>👜 Gerador de posts do Instagram</h1>
+<p>Clique nas opções. O texto se monta sozinho. É só copiar.</p></div></header>
+<div class="wrap">
+
+<div class="como"><b>Como usar:</b><ol>
+<li>Escolha as opções abaixo (já vêm preenchidas, mude só o que quiser).</li>
+<li>Clique em <b>Copiar prompt</b>.</li>
+<li>Abra o <b>Gemini</b>, clique no <b>+</b> e anexe a <b>foto do produto</b>.</li>
+<li>Cole o prompt e envie. Confira se o produto ficou <b>igualzinho</b> ao original.</li></ol></div>
+
+<h2 style="margin:26px 0 0;color:var(--oliva-esc)">📸 Parte 1: A imagem</h2>
+
+<div class="passo"><h2><span>1</span>Que produto é?</h2><small>Escolha o tipo.</small>
+<div class="opcoes" data-campo="cat">
+<button data-v="roupa">👗 Roupa</button><button data-v="bolsa">👜 Bolsa</button><button data-v="calcado">👡 Calçado</button>
+<button data-v="acessorio">💍 Acessório</button><button data-v="maquiagem">💄 Maquiagem</button><button data-v="skincare">🧴 Skincare</button>
+<button data-v="cabelo">💇‍♀️ Cabelo</button><button data-v="perfume">🌸 Perfume</button><button data-v="unhas">💅 Unhas</button></div>
+<label for="nome">Nome do produto (opcional)</label><input id="nome" type="text" placeholder="Ex.: Vestido midi floral"></div>
+
+<div class="passo"><h2><span>2</span>Como será a foto?</h2><small>O que aparece na imagem.</small>
+<div class="opcoes" data-campo="tipo">
+<button data-v="sozinho">Só o produto</button><button data-v="usando">Uma mulher usando</button>
+<button data-v="maos">Só as mãos segurando</button><button data-v="flatlay">Vista de cima, arrumadinho</button></div></div>
+
+<div class="passo"><h2><span>3</span>Onde fica?</h2><small>O ambiente da foto.</small>
+<div class="opcoes" data-campo="onde">
+<button data-v="quarto">🛏️ Quarto aconchegante</button><button data-v="penteadeira">🪞 Penteadeira</button><button data-v="banheiro">🛁 Banheiro claro</button>
+<button data-v="praia">🏖️ Praia</button><button data-v="cafe">☕ Café</button><button data-v="rua">🏙️ Rua da cidade</button>
+<button data-v="jardim">🌿 Jardim</button><button data-v="estudio">⚪ Fundo liso creme</button></div></div>
+
+<div class="passo"><h2><span>4</span>Como é a luz?</h2><small>O clima da foto.</small>
+<div class="opcoes" data-campo="luz">
+<button data-v="janela">Luz natural de janela</button><button data-v="porsol">Pôr do sol dourado</button><button data-v="estudio">Luz suave de estúdio</button></div></div>
+
+<div class="passo"><h2><span>5</span>Tamanho da imagem</h2><small>Onde vai postar.</small>
+<div class="opcoes" data-campo="formato">
+<button data-v="feed">Feed (retrato)</button><button data-v="story">Story / Reels (tela cheia)</button><button data-v="quadrado">Quadrado</button></div></div>
+
+<div class="passo"><h2><span>6</span>Estação do ano</h2><small>Opcional.</small>
+<div class="opcoes" data-campo="estacao">
+<button data-v="verao">☀️ Verão</button><button data-v="inverno">🧣 Inverno</button><button data-v="nenhuma">Nenhuma</button></div></div>
+
+<div class="resultado"><h2>✅ Prompt pronto para o Gemini</h2>
+<textarea id="prompt" readonly></textarea>
+<button class="copiar" id="cp1">Copiar prompt</button></div>
+
+<hr class="sep">
+<h2 style="margin:26px 0 0;color:var(--oliva-esc)">✍️ Parte 2: A legenda</h2>
+
+<div class="passo"><h2><span>7</span>Dados da oferta</h2><small>Preencha o preço. O resto é opcional.</small>
+<div class="linha"><div><label for="por">Preço agora (R$)</label><input id="por" type="text" inputmode="decimal" placeholder="49,90"></div>
+<div><label for="de">Preço antes (R$)</label><input id="de" type="text" inputmode="decimal" placeholder="99,90"></div></div>
+<label>Onde comprar</label>
+<div class="opcoes" data-campo="loja">
+<button data-v="Shopee">Shopee</button><button data-v="Shein">Shein</button><button data-v="Mercado Livre">Mercado Livre</button><button data-v="Amazon">Amazon</button></div>
+<label>Como a pessoa pega o link?</label>
+<div class="opcoes" data-campo="chamada">
+<button data-v="bio">Link na bio</button><button data-v="comente">Comente "EU QUERO"</button><button data-v="grupo">Grupo do WhatsApp</button></div></div>
+
+<div class="resultado"><h2>✅ Legenda pronta</h2>
+<textarea id="legenda" readonly style="min-height:260px"></textarea>
+<button class="copiar" id="cp2">Copiar legenda</button>
+<button class="sec" id="outra">🔄 Outra frase de abertura</button></div>
+
+<p style="text-align:center;color:var(--muda);font-size:.85rem">A legenda inclui #publi (aviso de divulgação de afiliado).</p>
+</div>
+<script>
+var S={cat:'roupa',tipo:'usando',onde:'quarto',luz:'janela',formato:'feed',estacao:'verao',loja:'Shopee',chamada:'bio'};
+var seed=0;
+var TIPO={
+ sozinho:'do produto sozinho, em destaque, apoiado de forma natural',
+ usando:'de uma mulher jovem brasileira usando ou segurando o produto de forma natural e espontânea',
+ maos:'mostrando apenas as mãos de uma mulher segurando o produto, sem mostrar o rosto',
+ flatlay:'vista de cima (flat lay), com o produto no centro e poucos objetos decorativos combinando'};
+var ONDE={
+ quarto:'em um quarto aconchegante e bem decorado',penteadeira:'sobre uma penteadeira organizada, com espelho ao fundo',
+ banheiro:'em um banheiro claro e limpo, com bancada de mármore',praia:'em uma praia, com areia clara e mar ao fundo',
+ cafe:'em uma mesa de café charmosa',rua:'em uma rua bonita de cidade, com fundo levemente desfocado',
+ jardim:'em um jardim florido, com plantas ao fundo',estudio:'sobre um fundo liso na cor creme, estilo estúdio minimalista'};
+var LUZ={janela:'luz natural suave de janela',porsol:'luz dourada de pôr do sol',estudio:'luz suave e difusa de estúdio'};
+var FORMATO={feed:'Formato vertical 4:5 (feed do Instagram).',story:'Formato vertical 9:16 (tela cheia, story e reels).',quadrado:'Formato quadrado 1:1.'};
+var ESTACAO={verao:' Clima de verão, ensolarado e alegre.',inverno:' Clima de inverno, aconchegante.',nenhuma:''};
+var CATNOME={roupa:'roupa',bolsa:'bolsa',calcado:'calçado',acessorio:'acessório',maquiagem:'maquiagem',skincare:'skincare',cabelo:'produto de cabelo',perfume:'perfume',unhas:'produto de unhas'};
+
+var GANCHOS={
+ roupa:['Conjuntinho maravilhoso pra esse verão 😎','Look lindo e baratinho pra arrasar 💃','Peça linda demais, olha esse preço 🔥','Achei e já lembrei de vocês 😍'],
+ bolsa:['Bolsa linda pra completar o look 👜','Essa bolsa é um charme, e tá em promoção 😍','Bolsa bonita com preço bom, difícil de achar 🙌'],
+ calcado:['Pra combinar com todos os looks 👡','Confortável, bonito e com preço bom 😍','Esse eu não deixaria passar 🔥'],
+ acessorio:['O detalhe que faltava no look 💍','Barato e lindo, vai por mim ✨','Pra dar aquele up no visual 😍'],
+ maquiagem:['Make linda e com preço de promoção 💄','Pra renovar a make sem gastar muito 😍','Quem ama maquiagem vai gostar desse 💋'],
+ skincare:['Skincare com preço bom é assim, vai por mim 🧴','Cuidando da pele gastando pouco ✨','Esse aqui eu não deixaria passar 💧'],
+ cabelo:['Cabelo cuidado sem gastar muito 💇‍♀️','Pra deixar o cabelo lindo com preço bom ✨','Tá bom demais de preço 🙌'],
+ perfume:['Perfume gostoso com preço bom 🌸','Pra cheirar bem gastando pouco 💕','Achei um cheirinho ótimo em promoção 😍'],
+ unhas:['Unhas lindas gastando pouco 💅','Pra quem ama uma unha bem feita 💖']};
+var TAGS={
+ roupa:'#modafeminina #look #lookdodia #modabrasil #achadinhosdemoda',bolsa:'#bolsafeminina #bolsas #modafeminina #acessorios #achadinhosdemoda',
+ calcado:'#calcados #sandalia #modafeminina #lookdodia #achadinhosdemoda',acessorio:'#acessorios #bijuteria #modafeminina #achadinhosdemoda',
+ maquiagem:'#maquiagem #make #makeup #beleza #achadinhosdebeleza',skincare:'#skincare #cuidadoscomapele #beleza #achadinhosdebeleza',
+ cabelo:'#cabelo #cuidadoscomocabelo #beleza #achadinhosdebeleza',perfume:'#perfume #perfumefeminino #beleza #achadinhosdebeleza',
+ unhas:'#unhas #unhasdecoradas #nailart #beleza #achadinhosdebeleza'};
+
+function pronome(){return 'a foto'}
+function montarPrompt(){
+ var nome=document.getElementById('nome').value.trim();
+ var prod=nome?(' ('+nome+')'):(' ('+CATNOME[S.cat]+')');
+ return 'Use a foto que estou enviando como referência do produto'+prod+'.\n'+
+ 'Mantenha o produto EXATAMENTE igual à foto: mesma forma, cor, textura, tamanho, logotipo e todos os detalhes. Não mude, não invente e não adicione nada no produto.\n\n'+
+ 'Crie uma foto realista '+TIPO[S.tipo]+', '+ONDE[S.onde]+', com '+LUZ[S.luz]+'.'+ESTACAO[S.estacao]+'\n\n'+
+ FORMATO[S.formato]+' A foto deve parecer de verdade, tirada com celular ou câmera profissional, natural, sem cara de imagem feita por inteligência artificial. Sem texto, sem letras e sem marca d\'água.';
+}
+function num(v){v=(v||'').replace(/[^0-9,\.]/g,'');if(v.indexOf(',')>-1)v=v.replace(/\./g,'').replace(',','.');return parseFloat(v)}
+function brl(n){return 'R$ '+n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function montarLegenda(){
+ var g=GANCHOS[S.cat];var nome=document.getElementById('nome').value.trim();
+ var por=num(document.getElementById('por').value),de=num(document.getElementById('de').value);
+ var l=[g[seed%g.length],''];
+ if(nome)l.push(nome,'');
+ if(por){var off=(de&&de>por)?Math.round((de-por)/de*100):0;
+  l.push(off?('💸 de '+brl(de)+' por '+brl(por)+' ('+off+'% OFF)'):('💸 por '+brl(por)));}
+ l.push('🛍️ '+S.loja,'');
+ var CH={bio:'👉 Link na bio',comente:'👉 Comenta EU QUERO que eu te mando o link no direct',grupo:'👉 Entra no nosso grupo do WhatsApp (link na bio)'};
+ l.push(CH[S.chamada],'','Link de afiliado 💕 Preço pode variar.','',TAGS[S.cat]+' #publi');
+ return l.join('\n');
+}
+function atualizar(){document.getElementById('prompt').value=montarPrompt();document.getElementById('legenda').value=montarLegenda();}
+document.querySelectorAll('.opcoes').forEach(function(g){var c=g.dataset.campo;
+ g.querySelectorAll('button').forEach(function(b){
+  if(b.dataset.v===S[c])b.classList.add('on');
+  b.addEventListener('click',function(){S[c]=b.dataset.v;seed=0;g.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');atualizar();});});});
+['nome','por','de'].forEach(function(i){document.getElementById(i).addEventListener('input',atualizar)});
+document.getElementById('outra').addEventListener('click',function(){seed++;atualizar()});
+function copiar(idTxt,idBtn){var b=document.getElementById(idBtn),t=document.getElementById(idTxt);
+ t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand('copy')});
+ var o=b.textContent;b.textContent='✅ Copiado!';b.classList.add('ok');setTimeout(function(){b.textContent=o;b.classList.remove('ok')},1800);}
+document.getElementById('cp1').addEventListener('click',function(){copiar('prompt','cp1')});
+document.getElementById('cp2').addEventListener('click',function(){copiar('legenda','cp2')});
+atualizar();
+</script></body></html>

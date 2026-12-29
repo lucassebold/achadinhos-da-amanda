@@ -135,6 +135,8 @@ def main():
         shutil.rmtree(SAIDA)
     SAIDA.mkdir()
     shutil.copy(RAIZ / "site" / "estatico" / "estilo.css", SAIDA / "estilo.css")
+    (SAIDA / "gerador-instagram").mkdir()
+    shutil.copy(RAIZ / "site" / "estatico" / "gerador-instagram.html", SAIDA / "gerador-instagram" / "index.html")
     urls = ["/", "/sobre/", "/aviso-afiliado/"]
     cats = sorted({o["categoria"] for o in ofertas if o["categoria"]})
 
