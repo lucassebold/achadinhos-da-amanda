@@ -17,10 +17,11 @@ NOME = "Achadinhos da Amanda"
 GRUPO_ZAP = config.get("WHATSAPP_GRUPO_URL", "")
 LOJA = {"shopee": "Shopee", "mercadolivre": "Mercado Livre", "shein": "Shein", "amazon": "Amazon"}
 LOJA_SUB = {"shopee": "ofertas e cupons", "mercadolivre": "frete rápido", "shein": "moda a preço baixo", "amazon": "ofertas Prime"}
-EMOJI = {"skincare": "🧴", "maquiagem": "💄", "cabelo": "💇‍♀️", "moda": "👗", "bolsas": "👜", "perfume feminino": "🌸", "unhas": "💅"}
+EMOJI = {"skincare": "🧴", "maquiagem": "💄", "cabelo": "💇‍♀️", "moda": "👗", "bolsas": "👜", "perfume feminino": "🌸", "unhas": "💅", "calcados": "👡", "acessorios": "💍", "beleza": "💖"}
 e = html.escape
 DEMO = config.MODO_DEMO
-FAIXA_DEMO = '<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">🚧 Versão de demonstração: ofertas e preços de exemplo, ainda não são reais.</div>' if DEMO else ""
+ESCONDER = config.MODO_DEMO or config.MODO_PRIVADO
+FAIXA_DEMO = '<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">🚧 Versão de demonstração: ofertas e preços de exemplo, ainda não são reais.</div>' if DEMO else ('<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">🚧 Site em construção: pré-visualização.</div>' if config.MODO_PRIVADO else "")
 VERSAO_CSS = hashlib.md5((RAIZ / "site" / "estatico" / "estilo.css").read_bytes()).hexdigest()[:8]
 
 JS = """<script>
@@ -65,7 +66,7 @@ def pagina(titulo, desc, caminho, corpo, extra_head="", cats=(), ativo=""):
 <title>{e(titulo)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{canon}"><link rel="stylesheet" href="/estilo.css?v={VERSAO_CSS}">
 <meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:type" content="website"><meta property="og:url" content="{canon}">{'<meta name="robots" content="noindex,nofollow">' if DEMO else ""}{extra_head}</head><body>
+<meta property="og:type" content="website"><meta property="og:url" content="{canon}">{'<meta name="robots" content="noindex,nofollow">' if ESCONDER else ""}{extra_head}</head><body>
 {FAIXA_DEMO}<header class="topo"><div class="wrap"><div class="topo-linha">
 <a class="logo" href="/"><i>👜</i><span>Achadinhos <b>da Amanda</b></span></a>
 <div class="busca"><input id="q" type="search" placeholder="Pesquisar oferta (ex.: batom, vestido, perfume)" aria-label="Pesquisar oferta"></div>
@@ -198,7 +199,7 @@ def main():
 
     sm = "".join(f"<url><loc>{SITE_URL}{u}</loc></url>" for u in urls)
     (SAIDA / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
-    (SAIDA / "robots.txt").write_text(("User-agent: *\nDisallow: /\n" if DEMO else f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"), encoding="utf-8")
+    (SAIDA / "robots.txt").write_text(("User-agent: *\nDisallow: /\n" if ESCONDER else f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"), encoding="utf-8")
     print(f"Site gerado em {SAIDA}: {len(ofertas)} ofertas, {len(cats)} categorias, {len(urls)} URLs")
 
 

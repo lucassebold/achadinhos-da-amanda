@@ -5,13 +5,14 @@ from motor.db import database as db
 from motor.links import afiliado
 from motor.filtros import aprovada
 from motor.coletores.shopee import Shopee
+from motor.coletores.shopee_feed import ShopeeFeed
 from motor.coletores.manual_csv import ManualCSV
 from motor.coletores.demo import Demo
 from motor import config
 
 
 def rodar(demo=False):
-    coletores = [Demo()] if demo else [Shopee(), ManualCSV()]
+    coletores = [Demo()] if demo else [ShopeeFeed(), Shopee(), ManualCSV()]
     con = db.conectar()
     if config.MODO_DEMO and not demo:
         coletores.append(ManualCSV(config.RAIZ / "entrada" / "demo.csv", prefixo="demo-"))
@@ -29,6 +30,9 @@ def rodar(demo=False):
             if aprovada(o, melhor):
                 db.salvar(con, o)
                 salvos += 1
+    if not demo:  # remove ofertas que sumiram das fontes ha mais de 3 dias
+        con.execute("DELETE FROM ofertas WHERE atualizado_em < datetime('now','-3 days')")
+        con.commit()
     print(f"Coletadas: {vistos} | Aprovadas e salvas: {salvos}")
 
 

@@ -26,3 +26,4 @@ ENTRADA_CSV = RAIZ / "entrada" / "ofertas.csv"
 MIN_DESCONTO = float(get("MIN_DESCONTO", "20"))
 MIN_NOTA = float(get("MIN_NOTA", "4.5"))
 MODO_DEMO = (RAIZ / "entrada" / "MODO_DEMO").exists()
+MODO_PRIVADO = (RAIZ / "entrada" / "PRIVADO").exists()  # site no ar mas escondido do Google

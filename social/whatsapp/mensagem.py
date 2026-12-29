@@ -18,6 +18,9 @@ GANCHOS = {
                   "Achadinho de make que vale a pena 🔥"],
     "cabelo": ["Cabelo cuidado sem gastar muito 💇‍♀️", "Pra deixar o cabelo lindo com preço bom ✨", "Esse aqui tá bom demais de preço 🙌"],
     "perfume feminino": ["Perfume gostoso com preço bom 🌸", "Pra cheirar bem gastando pouco 💕", "Achei um cheirinho ótimo em promoção 😍"],
+    "calcados": ["Pra combinar com todos os looks 👡", "Confortável, bonito e com preço bom 😍", "Esse eu não deixaria passar 🔥"],
+    "acessorios": ["O detalhe que faltava no look 💍", "Barato e lindo, vai por mim ✨", "Pra dar aquele up no visual 😍"],
+    "beleza": ["Achadinho de beleza com preço bom 💖", "Pra se cuidar gastando pouco ✨", "Esse aqui tá com preço ótimo 🙌"],
     "unhas": ["Unhas lindas gastando pouco 💅", "Pra quem ama uma unha bem feita 💖"],
     "_geral": ["Achadinho do dia 😍", "Olha o que eu encontrei pra vocês ✨", "Esse preço tá muito bom, aproveita 🙌", "Corre que promoção não dura 🔥"],
 }
