@@ -1,6 +1,7 @@
 """Gera o site estatico em public/ a partir do banco de ofertas.
 Uso: python site/gerar.py   (ou: python -m site.gerar nao funciona, use o caminho)"""
 import html, re, shutil, sys, unicodedata
+from urllib.parse import urlparse
 from datetime import date
 from pathlib import Path
 
@@ -10,7 +11,8 @@ from motor.db import database as db  # noqa: E402
 
 RAIZ = config.RAIZ
 SAIDA = RAIZ / "public"
-SITE_URL = config.get("SITE_URL", "https://achadinhosdaamanda.com.br").rstrip("/")
+SITE_URL = config.get("SITE_URL", "https://lucassebold.github.io/achadinhos-da-amanda").rstrip("/")
+BASE = urlparse(SITE_URL).path.rstrip("/")  # subpasta (GitHub Pages) ou vazio (dominio proprio)
 NOME = "Achadinhos da Amanda"
 GRUPO_ZAP = config.get("WHATSAPP_GRUPO_URL", "")
 LOJA = {"shopee": "Shopee", "mercadolivre": "Mercado Livre", "shein": "Shein", "amazon": "Amazon"}
@@ -53,6 +55,8 @@ def card(o):
 def escrever(caminho, conteudo):
     p = SAIDA / caminho.strip("/") / "index.html" if caminho != "/" else SAIDA / "index.html"
     p.parent.mkdir(parents=True, exist_ok=True)
+    if BASE:
+        conteudo = conteudo.replace('href="/', f'href="{BASE}/').replace('src="/', f'src="{BASE}/')
     p.write_text(conteudo, encoding="utf-8")
 
 
