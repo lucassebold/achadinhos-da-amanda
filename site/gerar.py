@@ -19,9 +19,12 @@ LOJA = {"shopee": "Shopee", "mercadolivre": "Mercado Livre", "shein": "Shein", "
 LOJA_SUB = {"shopee": "ofertas e cupons", "mercadolivre": "frete rápido", "shein": "moda a preço baixo", "amazon": "ofertas Prime"}
 EMOJI = {"skincare": "🧴", "maquiagem": "💄", "cabelo": "💇‍♀️", "moda": "👗", "bolsas": "👜", "perfume feminino": "🌸", "unhas": "💅", "calcados": "👡", "acessorios": "💍", "beleza": "💖"}
 e = html.escape
+ICO_ZAP = '<svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'
+ICO_BOLSA = ('<svg viewBox="0 0 24 24" width="%s" height="%s" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+             '<path d="M5.5 8.5h13l1 11.5h-15z"/><path d="M9 8.5V7a3 3 0 016 0v1.5"/><path d="M12 17.2s-2.6-1.6-2.6-3.3a1.4 1.4 0 012.6-.5 1.4 1.4 0 012.6.5c0 1.700-2.600 3.300-2.600 3.300z" fill="#c9a24b" stroke="none"/></svg>')
 DEMO = config.MODO_DEMO
 ESCONDER = config.MODO_DEMO or config.MODO_PRIVADO
-FAIXA_DEMO = '<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">🚧 Versão de demonstração: ofertas e preços de exemplo, ainda não são reais.</div>' if DEMO else ''
+FAIXA_DEMO = '<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">Versão de demonstração: ofertas e preços de exemplo, ainda não são reais.</div>' if DEMO else ''
 VERSAO_CSS = hashlib.md5((RAIZ / "site" / "estatico" / "estilo.css").read_bytes()).hexdigest()[:8]
 
 JS = """<script>
@@ -60,30 +63,38 @@ def slug(txt):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:70]
 
 
+EMOJI_RE = re.compile('[\U0001F000-\U0001FFFF\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]')
+
+
+def limpa(t):
+    return re.sub(r'\s{2,}', ' ', EMOJI_RE.sub('', t or '')).strip()
+
+
 def brl(v):
     return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def pagina(titulo, desc, caminho, corpo, extra_head="", cats=(), ativo=""):
     canon = f"{SITE_URL}{caminho}"
-    btn_zap = f'<a class="btn zap" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank">💬 Entrar no grupo</a>' if GRUPO_ZAP else ""
-    nav = '<a href="/" class="%s">🔥 Ofertas</a><span class="sep"></span>' % ("ativo" if caminho == "/" else "")
-    nav += "".join(f'<a href="/categoria/{slug(c)}/" class="{"ativo" if ativo == c else ""}">{EMOJI.get(c, "✨")} {e(c.capitalize())}</a>' for c in cats)
+    btn_zap = f'<a class="btn zap" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank">{ICO_ZAP} Entrar no grupo</a>' if GRUPO_ZAP else ""
+    flutuante = (f'<a class="flutuante" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank" aria-label="Entrar no grupo do WhatsApp"><span>Entrar no grupo</span>{ICO_ZAP}</a>' if GRUPO_ZAP else "")
+    nav = '<a href="/" class="%s">Ofertas</a><span class="sep"></span>' % ("ativo" if caminho == "/" else "")
+    nav += "".join(f'<a href="/categoria/{slug(c)}/" class="{"ativo" if ativo == c else ""}">{e(c.capitalize())}</a>' for c in cats)
     nav += '<span class="sep"></span>' + "".join(f'<a href="/loja/{k}/">{v}</a>' for k, v in LOJA.items())
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)}</title><meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{canon}"><link rel="stylesheet" href="/estilo.css?v={VERSAO_CSS}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"><link rel="canonical" href="{canon}"><link rel="stylesheet" href="/estilo.css?v={VERSAO_CSS}">
 <meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canon}">{'<meta name="robots" content="noindex,nofollow">' if ESCONDER else ""}{extra_head}</head><body>
 {FAIXA_DEMO}<header class="topo"><div class="wrap"><div class="topo-linha">
-<a class="logo" href="/"><i>👜</i><span>Achadinhos <b>da Amanda</b></span></a>
+<a class="logo" href="/"><i>{ICO_BOLSA % (20, 20)}</i><span>Achadinhos <b>da Amanda</b></span></a>
 <div class="busca"><input id="q" type="search" placeholder="Pesquisar oferta (ex.: batom, vestido, perfume)" aria-label="Pesquisar oferta"></div>
 {btn_zap}</div><nav class="nav">{nav}</nav></div></header>
 <main class="wrap">{corpo}</main>
 <footer><div class="wrap"><p><strong>{NOME}</strong>: ofertas de beleza e moda feminina.</p>
 <p>Alguns links são de afiliado: podemos receber comissão sem custo extra para você. Preços e estoque podem variar a qualquer momento. © {date.today().year}</p>
-<p><a href="/sobre/">Sobre</a> · <a href="/aviso-afiliado/">Aviso de afiliado</a></p></div></footer>{JS}</body></html>"""
+<p><a href="/sobre/">Sobre</a> · <a href="/aviso-afiliado/">Aviso de afiliado</a></p></div></footer>{flutuante}{JS}</body></html>"""
 
 
 def zap_link(o):
@@ -94,7 +105,7 @@ def zap_link(o):
 def foto(o):
     if o["imagem"]:
         return f'<img loading="lazy" src="{e(o["imagem"])}" alt="{e(o["titulo"])}">'
-    return EMOJI.get(o["categoria"], "✨")
+    return ICO_BOLSA % (44, 44)
 
 
 def card(o):
@@ -103,7 +114,7 @@ def card(o):
     busca = e(f'{o["titulo"]} {o["categoria"]} {loja}'.lower())
     return (f'<article class="card" data-busca="{busca}" data-off="{o["desconto"]}" data-preco="{o["preco"]}" data-ts="{e(o.get("primeira_vez") or o["atualizado_em"] or "")}">'
             f'<div class="topo-card"><span class="lj">{loja}</span>'
-            f'<a class="zapbtn" href="{e(zap_link(o))}" target="_blank" rel="noopener" title="Compartilhar no WhatsApp">💬</a></div>'
+            f'<a class="zapbtn" href="{e(zap_link(o))}" target="_blank" rel="noopener" title="Compartilhar no WhatsApp" aria-label="Compartilhar no WhatsApp">{ICO_ZAP}</a></div>'
             f'<a class="foto" href="/oferta/{o["slug"]}/">{foto(o)}</a>'
             f'<div class="meta"><span>{e(o["categoria"].capitalize())}</span><span class="tempo"></span></div>'
             f'<h3><a href="/oferta/{o["slug"]}/">{e(o["titulo"])}</a></h3>'
@@ -112,9 +123,9 @@ def card(o):
 
 
 def lateral(cats, ofertas):
-    grupo = (f'<a class="btn zap" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank">💬 Entrar no grupo</a>' if GRUPO_ZAP
-             else '<a class="btn zap" href="/sobre/">💬 Em breve: grupo no WhatsApp</a>')
-    cat_li = "".join(f'<li><a href="/categoria/{slug(c)}/"><span>{EMOJI.get(c, "✨")} {e(c.capitalize())}</span><span>{sum(1 for o in ofertas if o["categoria"] == c)}</span></a></li>' for c in cats)
+    grupo = (f'<a class="btn zap" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank">{ICO_ZAP} Entrar no grupo</a>' if GRUPO_ZAP
+             else f'<a class="btn zap" href="/sobre/">{ICO_ZAP} Em breve: grupo no WhatsApp</a>')
+    cat_li = "".join(f'<li><a href="/categoria/{slug(c)}/"><span>{e(c.capitalize())}</span><span>{sum(1 for o in ofertas if o["categoria"] == c)}</span></a></li>' for c in cats)
     return (f'<aside class="lateral"><div class="box"><h4>Receba as ofertas primeiro</h4>'
             f'<p>Entre no nosso grupo do WhatsApp e ganhe os achadinhos antes de acabarem.</p>{grupo}</div>'
             f'<div class="box"><h4>Categorias</h4><ul>{cat_li or "<li><a>Em breve</a></li>"}</ul></div></aside>')
@@ -122,7 +133,7 @@ def lateral(cats, ofertas):
 
 def feed(titulo, itens, cats, ofertas, hero=""):
     if itens:
-        abas = ('<div class="abas"><button class="ativo" data-ordem="descobrir">✨ Descobrir</button>'
+        abas = ('<div class="abas"><button class="ativo" data-ordem="descobrir">Descobrir</button>'
                 '<button data-ordem="destaques">Maiores descontos</button><button data-ordem="recentes">Recentes</button>'
                 '<button data-ordem="menor">Menor preço</button></div>')
         conteudo = (f'{abas}<div class="grade">{"".join(card(o) for o in itens)}</div>'
@@ -153,7 +164,7 @@ def pagina_postar(ofertas):
                 ordem.append(por_cat[c].pop(0))
     cats = sorted({o["categoria"] for o in ofertas})
     chips = '<button class="chip on" data-c="">Todas</button>' + "".join(
-        f'<button class="chip" data-c="{e(c)}">{EMOJI.get(c, "✨")} {e(c.capitalize())}</button>' for c in cats)
+        f'<button class="chip" data-c="{e(c)}">{e(c.capitalize())}</button>' for c in cats)
     cards = []
     for o in ordem:
         txt = montar(o)
@@ -197,6 +208,7 @@ def main():
     con = db.conectar()
     ofertas = [dict(r) for r in con.execute("SELECT * FROM ofertas ORDER BY desconto DESC")]
     for o in ofertas:
+        o["titulo"] = limpa(o["titulo"]) or o["titulo"]
         o["slug"] = f'{slug(o["titulo"])}-{o["loja"]}-{slug(o["id_loja"])}'
     if SAIDA.exists():
         shutil.rmtree(SAIDA)
@@ -213,10 +225,11 @@ def main():
     urls = ["/", "/sobre/", "/aviso-afiliado/"]
     cats = sorted({o["categoria"] for o in ofertas if o["categoria"]})
 
-    btn_hero = (f'<a class="btn zap grande" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank">💬 Entrar no grupo grátis</a>' if GRUPO_ZAP else "")
+    btn_hero = (f'<a class="btn zap grande" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank">{ICO_ZAP} Entrar no grupo grátis</a>' if GRUPO_ZAP else "")
+    chamada = '<p class="chamada">Entre no nosso grupo do WhatsApp e receba as ofertas antes de acabarem.</p>' if GRUPO_ZAP else ""
     hero = (f'<section class="hero"><div><h1>Achadinhos de <em>beleza e moda</em> com desconto de verdade</h1>'
-            f'<p>Garimpamos todo dia as melhores ofertas da Shopee, Shein, Mercado Livre e Amazon. Só entra o que tem desconto real.</p>{btn_hero}</div>'
-            f'<div class="bolsa">👜</div></section>'
+            f'<p>Garimpamos todo dia as melhores ofertas da Shopee, Shein, Mercado Livre e Amazon. Só entra o que tem desconto real.</p>{chamada}{btn_hero}</div>'
+            f'<div class="bolsa">{ICO_BOLSA % (96, 96)}</div></section>'
             '<div class="lojas">' + "".join(f'<a class="l-{k}" href="/loja/{k}/">{v}<small>{LOJA_SUB[k]}</small></a>' for k, v in LOJA.items()) + "</div>")
     escrever("/", pagina(f"{NOME}: ofertas de beleza e moda feminina", "Ofertas de beleza e moda feminina com desconto real: Shopee, Shein, Mercado Livre e Amazon.", "/",
                          feed("Ofertas para você", ofertas, cats, ofertas, hero), cats=cats))
@@ -248,7 +261,7 @@ def main():
                  f'<div class="precos"><span class="preco">{brl(o["preco"])}</span>{de}</div>'
                  f'<p class="meta">Vendido por {loja} · menor preço que registramos: {brl(minimo)}</p>'
                  f'<p><a class="btn grande" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">Pegar oferta na {loja}</a> '
-                 f'<a class="btn zap grande" href="{e(zap_link(o))}" target="_blank" rel="noopener">💬 Compartilhar</a></p>'
+                 f'<a class="btn zap grande" href="{e(zap_link(o))}" target="_blank" rel="noopener">{ICO_ZAP} Compartilhar</a></p>'
                  f'<p class="aviso">Link de afiliado. Preço e estoque podem variar. Última verificação: {e((o["atualizado_em"] or "")[:10])}.</p></div></article>')
         schema = ('<script type="application/ld+json">' + json.dumps({
             "@context": "https://schema.org", "@type": "Product", "name": o["titulo"], "image": o["imagem"] or "",
