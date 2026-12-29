@@ -161,7 +161,7 @@ def pagina_postar(ofertas):
         cards.append(f'''<section class="c" data-id="{e(o["loja"] + ":" + str(o["id_loja"]))}" data-c="{e(o["categoria"])}">{img}
 <pre>{e(txt)}</pre><div class="b"><button class="cp">1. Copiar texto</button>
 <a class="zap" href="https://wa.me/?text={quote(txt)}" target="_blank" rel="noopener">2. Abrir no WhatsApp</a>
-<button class="fz">✅ Já postei</button></div><small>Dica: segure o dedo na foto para salvar e anexar no grupo.</small></section>''')
+<button class="fz">✅ Já postei</button><button class="pu">🔄 Não gostei, pular</button></div><small>Dica: segure o dedo na foto para salvar e anexar no grupo.</small></section>''')
     pag = f'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Postar no grupo</title><style>
 body{{font-family:system-ui;background:#fbf3e4;margin:0;padding:14px;color:#23231b}}h1{{color:#4f5130;font-size:1.3rem;margin:4px 0 2px}}
@@ -171,17 +171,23 @@ p.s{{margin:0 0 10px;color:#6b6b58;font-size:.9rem}}.chips{{display:flex;gap:6px
 .c img{{max-width:240px;width:100%;border-radius:10px;justify-self:center}}.sem{{font-size:4rem;text-align:center}}
 pre{{white-space:pre-wrap;word-break:break-word;font:inherit;background:#e7f7d9;border-radius:10px;padding:12px;margin:0}}
 .b{{display:grid;gap:8px}}button,.b a{{padding:13px;border-radius:12px;border:0;font-weight:700;font-size:1rem;text-align:center;text-decoration:none;background:#e9e3d3;color:#23231b}}
-.zap{{background:#25a244!important;color:#fff!important}}.ok{{background:#4f5130!important;color:#fff!important}}.c.feito{{display:none}}
+.zap{{background:#25a244!important;color:#fff!important}}.ok{{background:#4f5130!important;color:#fff!important}}.pu{{background:#f3e3e3!important}}
 small{{color:#8a8a75;text-align:center}}.tools{{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9rem}}.tools button{{padding:8px 12px;font-size:.85rem}}
 </style></head><body><h1>👜 Postar no grupo</h1><p class="s">Toque em copiar, abra o WhatsApp e cole no grupo. Depois toque em “Já postei”.</p>
-<div class="chips">{chips}</div><div class="tools"><span id="n"></span><button id="rs">Mostrar as já postadas</button></div>{"".join(cards)}
+<div class="chips">{chips}</div><div class="tools"><span id="n"></span><button id="rs">Mostrar postadas e puladas</button></div><div id="lista">{"".join(cards)}</div><button id="mais" class="zap" style="width:100%;max-width:560px;display:block;margin:0 auto 30px">Ver mais ofertas</button>
 <script>
-var K="postadas",P=JSON.parse(localStorage.getItem(K)||"{{}}"),cat="",ver=false,C=[].slice.call(document.querySelectorAll(".c"));
-function R(){{var n=0;C.forEach(function(c){{var f=P[c.dataset.id],m=(!cat||c.dataset.c==cat)&&(ver||!f);c.style.display=m?"":"none";c.classList.toggle("feito",false);c.querySelector(".fz").textContent=f?"↩️ Desmarcar":"✅ Já postei";if(m)n++}});document.getElementById("n").textContent=n+" ofertas"}}
+var K="postadas",S="puladas",P=JSON.parse(localStorage.getItem(K)||"{{}}"),X=JSON.parse(localStorage.getItem(S)||"{{}}"),cat="",ver=false,lim=10,box=document.getElementById("lista"),C=[].slice.call(document.querySelectorAll(".c"));
+for(var i=C.length-1;i>0;i--){{var j=Math.floor(Math.random()*(i+1)),t=C[i];C[i]=C[j];C[j]=t}}
+C.forEach(function(c){{box.appendChild(c)}});
+function R(){{var n=0,tot=0;C.forEach(function(c){{var id=c.dataset.id,f=P[id],x=X[id],m=(!cat||c.dataset.c==cat)&&(ver||(!f&&!x));if(m)tot++;var mostra=m&&n<lim;if(mostra)n++;c.style.display=mostra?"":"none";c.querySelector(".fz").textContent=f?"↩️ Desmarcar":"✅ Já postei"}});
+document.getElementById("n").textContent=tot+" ofertas disponíveis";document.getElementById("mais").style.display=tot>n?"":"none"}}
+function G(){{localStorage.setItem(K,JSON.stringify(P));localStorage.setItem(S,JSON.stringify(X))}}
 C.forEach(function(c){{c.querySelector(".cp").onclick=function(){{var b=this,t=c.querySelector("pre").innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}});b.textContent="Copiado! ✔";b.classList.add("ok")}};
-c.querySelector(".fz").onclick=function(){{if(P[c.dataset.id])delete P[c.dataset.id];else P[c.dataset.id]=1;localStorage.setItem(K,JSON.stringify(P));R()}}}});
-document.querySelectorAll(".chip").forEach(function(b){{b.onclick=function(){{document.querySelectorAll(".chip").forEach(function(x){{x.classList.remove("on")}});b.classList.add("on");cat=b.dataset.c;R()}}}});
-document.getElementById("rs").onclick=function(){{ver=!ver;this.textContent=ver?"Esconder as já postadas":"Mostrar as já postadas";R()}};R();
+c.querySelector(".fz").onclick=function(){{var id=c.dataset.id;if(P[id])delete P[id];else P[id]=1;G();R()}};
+c.querySelector(".pu").onclick=function(){{X[c.dataset.id]=1;G();R()}}}});
+document.querySelectorAll(".chip").forEach(function(b){{b.onclick=function(){{document.querySelectorAll(".chip").forEach(function(x){{x.classList.remove("on")}});b.classList.add("on");cat=b.dataset.c;lim=10;R()}}}});
+document.getElementById("mais").onclick=function(){{lim+=10;R()}};
+document.getElementById("rs").onclick=function(){{ver=!ver;this.textContent=ver?"Esconder postadas e puladas":"Mostrar postadas e puladas";R()}};R();
 </script></body></html>'''
     (SAIDA / "postar").mkdir()
     (SAIDA / "postar" / "index.html").write_text(pag, encoding="utf-8")
