@@ -1,6 +1,6 @@
 """Gera o site estatico em public/ a partir do banco de ofertas.
 Uso: python site/gerar.py"""
-import html, json, re, shutil, sys, unicodedata
+import hashlib, html, json, re, shutil, sys, unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote, urlparse
@@ -19,6 +19,7 @@ LOJA = {"shopee": "Shopee", "mercadolivre": "Mercado Livre", "shein": "Shein", "
 LOJA_SUB = {"shopee": "ofertas e cupons", "mercadolivre": "frete rápido", "shein": "moda a preço baixo", "amazon": "ofertas Prime"}
 EMOJI = {"skincare": "🧴", "maquiagem": "💄", "cabelo": "💇‍♀️", "moda": "👗", "bolsas": "👜", "perfume feminino": "🌸", "unhas": "💅"}
 e = html.escape
+VERSAO_CSS = hashlib.md5((RAIZ / "site" / "estatico" / "estilo.css").read_bytes()).hexdigest()[:8]
 
 JS = """<script>
 (function(){
@@ -60,7 +61,7 @@ def pagina(titulo, desc, caminho, corpo, extra_head="", cats=(), ativo=""):
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)}</title><meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{canon}"><link rel="stylesheet" href="/estilo.css">
+<link rel="canonical" href="{canon}"><link rel="stylesheet" href="/estilo.css?v={VERSAO_CSS}">
 <meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canon}">{extra_head}</head><body>
 <header class="topo"><div class="wrap"><div class="topo-linha">
