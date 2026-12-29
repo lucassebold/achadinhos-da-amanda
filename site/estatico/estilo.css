@@ -96,3 +96,6 @@ footer a{color:var(--ouro)}
 @media(prefers-reduced-motion:reduce){.flutuante:before{animation:none}}
 .busca{min-width:0}
 @media(max-width:640px){.topo-linha{gap:10px}.topo-linha>.btn{display:none}.logo{font-size:1.02rem}}
+.btn.pegar{background:#ee4d2d;box-shadow:0 8px 18px -8px rgba(238,77,45,.65)}
+.btn.pegar:hover{background:#d93f20;transform:translateY(-1px)}
+.btn.pegar.grande{padding:15px 30px;font-size:1.05rem}

@@ -28,6 +28,10 @@ FAIXA_DEMO = '<div style="background:#c9a24b;color:#23231b;text-align:center;pad
 VERSAO_CSS = hashlib.md5((RAIZ / "site" / "estatico" / "estilo.css").read_bytes()).hexdigest()[:8]
 
 JS = """<script>
+(function(){var n=document.querySelector('.nav');if(!n)return;var k='navx';
+function pos(){var s=sessionStorage.getItem(k);if(s!==null){n.scrollLeft=+s}else{var a=n.querySelector('a.ativo');if(a)n.scrollLeft=Math.max(0,a.offsetLeft-24)}}
+pos();window.addEventListener('load',pos);
+n.addEventListener('scroll',function(){sessionStorage.setItem(k,n.scrollLeft)});})();
 (function(){
 var cards=[].slice.call(document.querySelectorAll('.card'));
 var grade=document.querySelector('.grade');
@@ -119,7 +123,7 @@ def card(o):
             f'<div class="meta"><span>{e(o["categoria"].capitalize())}</span><span class="tempo"></span></div>'
             f'<h3><a href="/oferta/{o["slug"]}/">{e(o["titulo"])}</a></h3>'
             f'<div class="precos"><span class="preco">{brl(o["preco"])}</span>{de}<span class="off">{o["desconto"]:.0f}% OFF</span></div>'
-            f'<a class="btn" href="{e(o["link_afiliado"] or o["url"])}" rel="sponsored nofollow noopener" target="_blank">Pegar oferta</a></article>')
+            f'<a class="btn pegar" href="{e(o["link_afiliado"] or o["url"])}" rel="sponsored nofollow noopener" target="_blank">Pegar oferta</a></article>')
 
 
 def lateral(cats, ofertas):
@@ -260,7 +264,7 @@ def main():
                  f'<span class="off">{o["desconto"]:.0f}% OFF</span><h1>{e(o["titulo"])}</h1>'
                  f'<div class="precos"><span class="preco">{brl(o["preco"])}</span>{de}</div>'
                  f'<p class="meta">Vendido por {loja} · menor preço que registramos: {brl(minimo)}</p>'
-                 f'<p><a class="btn grande" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">Pegar oferta na {loja}</a> '
+                 f'<p><a class="btn pegar grande" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">Pegar oferta na {loja}</a> '
                  f'<a class="btn zap grande" href="{e(zap_link(o))}" target="_blank" rel="noopener">{ICO_ZAP} Compartilhar</a></p>'
                  f'<p class="aviso">Link de afiliado. Preço e estoque podem variar. Última verificação: {e((o["atualizado_em"] or "")[:10])}.</p></div></article>')
         schema = ('<script type="application/ld+json">' + json.dumps({
