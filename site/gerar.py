@@ -264,7 +264,7 @@ def main():
                  f'<span class="off">{o["desconto"]:.0f}% OFF</span><h1>{e(o["titulo"])}</h1>'
                  f'<div class="precos"><span class="preco">{brl(o["preco"])}</span>{de}</div>'
                  f'<p class="meta">Vendido por {loja} · menor preço que registramos: {brl(minimo)}</p>'
-                 f'<p><a class="btn pegar grande" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">Pegar oferta na {loja}</a> '
+                 f'<p class="acoes"><a class="btn pegar grande" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">Pegar oferta na {loja}</a> '
                  f'<a class="btn zap grande" href="{e(zap_link(o))}" target="_blank" rel="noopener">{ICO_ZAP} Compartilhar</a></p>'
                  f'<p class="aviso">Link de afiliado. Preço e estoque podem variar. Última verificação: {e((o["atualizado_em"] or "")[:10])}.</p></div></article>')
         schema = ('<script type="application/ld+json">' + json.dumps({

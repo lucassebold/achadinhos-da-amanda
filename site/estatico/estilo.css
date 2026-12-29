@@ -99,3 +99,5 @@ footer a{color:var(--ouro)}
 .btn.pegar{background:#ee4d2d;box-shadow:0 8px 18px -8px rgba(238,77,45,.65)}
 .btn.pegar:hover{background:#d93f20;transform:translateY(-1px)}
 .btn.pegar.grande{padding:15px 30px;font-size:1.05rem}
+.acoes{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0 8px}
+.acoes .btn{margin:0}
