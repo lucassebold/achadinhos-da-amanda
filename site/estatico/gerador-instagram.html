@@ -16,6 +16,10 @@ header h1{margin:0;font-size:1.3rem}header p{margin:4px 0 0;opacity:.85;font-siz
 .passo small{display:block;color:var(--muda);margin-bottom:12px}
 .opcoes{display:flex;flex-wrap:wrap;gap:8px}
 .opcoes button{font:inherit;padding:11px 16px;border-radius:999px;border:2px solid var(--borda);background:#fff;cursor:pointer;font-size:1rem}
+.opcoes button.mais{border-style:dashed;color:var(--oliva);font-weight:700;background:var(--creme)}
+.opcoes .novo{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.opcoes .novo input{flex:1;min-width:200px;padding:10px 14px;border:2px solid var(--oliva);border-radius:999px;font:inherit}
+.opcoes .novo .okb{background:var(--verde);color:#fff;border-color:var(--verde);font-weight:700}
 .opcoes button.on{border-color:var(--oliva);background:var(--oliva);color:#fff;font-weight:700}
 input[type=text]{width:100%;padding:12px 14px;border:2px solid var(--borda);border-radius:12px;font:inherit;font-size:1rem}
 .linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -131,19 +135,23 @@ var TAGS={
  cabelo:'#cabelo #cuidadoscomocabelo #beleza #achadinhosdebeleza',perfume:'#perfume #perfumefeminino #beleza #achadinhosdebeleza',
  unhas:'#unhas #unhasdecoradas #nailart #beleza #achadinhosdebeleza'};
 
-function pronome(){return 'a foto'}
+var GEN=['Achadinho do dia 😍','Olha o que eu encontrei pra vocês ✨','Esse preço tá muito bom, aproveita 🙌'];
+function look(m,k,f){return m[k]!==undefined?m[k]:f(k)}
 function montarPrompt(){
  var nome=document.getElementById('nome').value.trim();
- var prod=nome?(' ('+nome+')'):(' ('+CATNOME[S.cat]+')');
+ var prod=nome?(' ('+nome+')'):(' ('+look(CATNOME,S.cat,function(k){return k})+')');
+ var TIPOt=look(TIPO,S.tipo,function(k){return k}),ONDEt=look(ONDE,S.onde,function(k){return k}),LUZt=look(LUZ,S.luz,function(k){return k});
+ var FORMATOt=look(FORMATO,S.formato,function(k){return k.replace(/\.?$/,'.')});
+ var ESTt=look(ESTACAO,S.estacao,function(k){return ' Clima de '+k+'.'});
  return 'Use a foto que estou enviando como referência do produto'+prod+'.\n'+
  'Mantenha o produto EXATAMENTE igual à foto: mesma forma, cor, textura, tamanho, logotipo e todos os detalhes. Não mude, não invente e não adicione nada no produto.\n\n'+
- 'Crie uma foto realista '+TIPO[S.tipo]+', '+ONDE[S.onde]+', com '+LUZ[S.luz]+'.'+ESTACAO[S.estacao]+'\n\n'+
- FORMATO[S.formato]+' A foto deve parecer de verdade, tirada com celular ou câmera profissional, natural, sem cara de imagem feita por inteligência artificial. Sem texto, sem letras e sem marca d\'água.';
+ 'Crie uma foto realista '+TIPOt+', '+ONDEt+', com '+LUZt+'.'+ESTt+'\n\n'+
+ FORMATOt+' A foto deve parecer de verdade, tirada com celular ou câmera profissional, natural, sem cara de imagem feita por inteligência artificial. Sem texto, sem letras e sem marca d\'água.';
 }
 function num(v){v=(v||'').replace(/[^0-9,\.]/g,'');if(v.indexOf(',')>-1)v=v.replace(/\./g,'').replace(',','.');return parseFloat(v)}
 function brl(n){return 'R$ '+n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function montarLegenda(){
- var g=GANCHOS[S.cat];var nome=document.getElementById('nome').value.trim();
+ var g=GANCHOS[S.cat]||GEN;var nome=document.getElementById('nome').value.trim();
  var por=num(document.getElementById('por').value),de=num(document.getElementById('de').value);
  var l=[g[seed%g.length],''];
  if(nome)l.push(nome,'');
@@ -151,14 +159,30 @@ function montarLegenda(){
   l.push(off?('💸 de '+brl(de)+' por '+brl(por)+' ('+off+'% OFF)'):('💸 por '+brl(por)));}
  l.push('🛍️ '+S.loja,'');
  var CH={bio:'👉 Link na bio',comente:'👉 Comenta EU QUERO que eu te mando o link no direct',grupo:'👉 Entra no nosso grupo do WhatsApp (link na bio)'};
- l.push(CH[S.chamada],'','Link de afiliado 💕 Preço pode variar.','',TAGS[S.cat]+' #publi');
+ l.push(CH[S.chamada]||('👉 '+S.chamada),'','Link de afiliado 💕 Preço pode variar.','',(TAGS[S.cat]||'#beleza #modafeminina #achadinhos')+' #publi');
  return l.join('\n');
 }
 function atualizar(){document.getElementById('prompt').value=montarPrompt();document.getElementById('legenda').value=montarLegenda();}
+var DICA={cat:'Ex.: biquíni',tipo:'Ex.: mulher de óculos escuros mostrando o produto',onde:'Ex.: em um shopping',luz:'Ex.: luz suave de fim de tarde',formato:'Ex.: formato horizontal 16:9',estacao:'Ex.: primavera',loja:'Ex.: Magalu',chamada:'Ex.: Chama no direct'};
+function guardar(c,lista){try{localStorage.setItem('gp_'+c,JSON.stringify(lista))}catch(e){}}
+function ler(c){try{return JSON.parse(localStorage.getItem('gp_'+c)||'[]')}catch(e){return[]}}
+function selecionar(g,c,b){S[c]=b.dataset.v;seed=0;g.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');atualizar();}
+function novoChip(g,c,v,antes){var b=document.createElement('button');b.dataset.v=v;b.textContent=v;
+ b.addEventListener('click',function(){selecionar(g,c,b)});g.insertBefore(b,antes);return b;}
 document.querySelectorAll('.opcoes').forEach(function(g){var c=g.dataset.campo;
  g.querySelectorAll('button').forEach(function(b){
   if(b.dataset.v===S[c])b.classList.add('on');
-  b.addEventListener('click',function(){S[c]=b.dataset.v;seed=0;g.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');atualizar();});});});
+  b.addEventListener('click',function(){selecionar(g,c,b)});});
+ var mais=document.createElement('button');mais.className='mais';mais.textContent='＋ Outra';g.appendChild(mais);
+ var salvos=ler(c);salvos.forEach(function(v){novoChip(g,c,v,mais)});
+ mais.addEventListener('click',function(){
+  var box=document.createElement('span');box.className='novo';
+  box.innerHTML='<input type="text" placeholder="'+DICA[c]+'"><button class="okb">Adicionar</button><button class="xb">✕</button>';
+  g.insertBefore(box,mais);mais.style.display='none';var inp=box.querySelector('input');inp.focus();
+  function fechar(){box.remove();mais.style.display=''}
+  function ok(){var v=inp.value.trim();if(v){var b=novoChip(g,c,v,mais);var l=ler(c);l.push(v);guardar(c,l);selecionar(g,c,b)}fechar()}
+  box.querySelector('.okb').addEventListener('click',ok);box.querySelector('.xb').addEventListener('click',fechar);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ok()}});});});
 ['nome','por','de'].forEach(function(i){document.getElementById(i).addEventListener('input',atualizar)});
 document.getElementById('outra').addEventListener('click',function(){seed++;atualizar()});
 function copiar(idTxt,idBtn){var b=document.getElementById(idBtn),t=document.getElementById(idTxt);
