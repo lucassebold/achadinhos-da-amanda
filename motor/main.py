@@ -7,11 +7,18 @@ from motor.filtros import aprovada
 from motor.coletores.shopee import Shopee
 from motor.coletores.manual_csv import ManualCSV
 from motor.coletores.demo import Demo
+from motor import config
 
 
 def rodar(demo=False):
     coletores = [Demo()] if demo else [Shopee(), ManualCSV()]
     con = db.conectar()
+    if config.MODO_DEMO and not demo:
+        coletores.append(ManualCSV(config.RAIZ / "entrada" / "demo.csv", prefixo="demo-"))
+    elif not demo:  # saiu do modo demo: remove ofertas de exemplo do banco
+        con.execute("DELETE FROM ofertas WHERE id_loja LIKE 'demo-%'")
+        con.execute("DELETE FROM historico_preco WHERE id_loja LIKE 'demo-%'")
+        con.commit()
     vistos = salvos = 0
     for c in coletores:
         for o in c.coletar():

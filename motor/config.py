@@ -25,3 +25,4 @@ DB_PATH = RAIZ / "dados" / "ofertas.db"
 ENTRADA_CSV = RAIZ / "entrada" / "ofertas.csv"
 MIN_DESCONTO = float(get("MIN_DESCONTO", "20"))
 MIN_NOTA = float(get("MIN_NOTA", "4.5"))
+MODO_DEMO = (RAIZ / "entrada" / "MODO_DEMO").exists()

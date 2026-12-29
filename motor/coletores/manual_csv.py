@@ -19,18 +19,22 @@ def _num(v):
 class ManualCSV(Coletor):
     loja = "manual"
 
+    def __init__(self, caminho=None, prefixo=""):
+        self.caminho = caminho or config.ENTRADA_CSV
+        self.prefixo = prefixo
+
     def coletar(self):
-        if not config.ENTRADA_CSV.exists():
+        if not self.caminho.exists():
             return []
         out = []
-        with open(config.ENTRADA_CSV, encoding="utf-8-sig", newline="") as f:
+        with open(self.caminho, encoding="utf-8-sig", newline="") as f:
             for r in csv.DictReader(f):
                 preco, orig = _num(r.get("preco")), _num(r.get("preco_original"))
                 if not preco or not r.get("url"):
                     continue
                 out.append({
                     "loja": r["loja"].strip().lower(),
-                    "id_loja": (r.get("id_loja") or r["url"]).strip(),
+                    "id_loja": self.prefixo + (r.get("id_loja") or r["url"]).strip(),
                     "titulo": r["titulo"].strip(),
                     "categoria": (r.get("categoria") or "").strip(),
                     "preco": preco, "preco_original": orig,
