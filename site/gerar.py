@@ -81,6 +81,7 @@ def brl(v):
 def pagina(titulo, desc, caminho, corpo, extra_head="", cats=(), ativo=""):
     canon = f"{SITE_URL}{caminho}"
     btn_zap = f'<a class="btn zap" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank">{ICO_ZAP} Entrar no grupo</a>' if GRUPO_ZAP else ""
+    rank_links = " · ".join(f'<a href="/melhores/{slug(c)}/">Melhores de {e(c)}</a>' for c in cats[:6])
     flutuante = (f'<a class="flutuante" href="{e(GRUPO_ZAP)}" rel="noopener" target="_blank" aria-label="Entrar no grupo do WhatsApp"><span>Entrar no grupo</span>{ICO_ZAP}</a>' if GRUPO_ZAP else "")
     nav = '<a href="/" class="%s">Ofertas</a><span class="sep"></span>' % ("ativo" if caminho == "/" else "")
     nav += "".join(f'<a href="/categoria/{slug(c)}/" class="{"ativo" if ativo == c else ""}">{e(c.capitalize())}</a>' for c in cats)
@@ -98,6 +99,7 @@ def pagina(titulo, desc, caminho, corpo, extra_head="", cats=(), ativo=""):
 <main class="wrap">{corpo}</main>
 <footer><div class="wrap"><p><strong>{NOME}</strong>: ofertas de beleza e moda feminina.</p>
 <p>Alguns links são de afiliado: podemos receber comissão sem custo extra para você. Preços e estoque podem variar a qualquer momento. © {date.today().year}</p>
+<p>{rank_links}</p>
 <p><a href="/sobre/">Sobre</a> · <a href="/aviso-afiliado/">Aviso de afiliado</a></p></div></footer>{flutuante}{JS}</body></html>"""
 
 
@@ -245,6 +247,28 @@ def main():
         escrever(cam, pagina(f"{c.capitalize()}: ofertas e promoções | {NOME}", f"As melhores ofertas de {c} com desconto real.", cam,
                              feed(f"{c.capitalize()}: melhores ofertas", itens, cats, ofertas), cats=cats, ativo=c))
 
+    MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    hoje = date.today()
+    quando = f"{MESES[hoje.month - 1]} de {hoje.year}"
+    for c in cats:
+        itens = sorted([o for o in ofertas if o["categoria"] == c], key=lambda o: (o["nota"] or 0) * 12 + min(o["desconto"], 60), reverse=True)[:12]
+        if len(itens) < 3:
+            continue
+        cam = f"/melhores/{slug(c)}/"
+        urls.append(cam)
+        nome = c.capitalize()
+        lista = json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": f"Melhores ofertas de {c} em {quando}",
+                            "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE_URL}/oferta/{o['slug']}/", "name": o["titulo"]} for i, o in enumerate(itens)]}, ensure_ascii=False)
+        corpo = (f'<div class="texto"><h1>Melhores ofertas de {e(c)} em {quando}</h1>'
+                 f'<p>Reunimos as {len(itens)} melhores ofertas de {e(c)} que estão no ar agora. Para entrar na lista, o produto precisa ter desconto real, '
+                 f'boa avaliação dos compradores e preço dentro da faixa que já vimos antes, para você não cair em promoção inflada.</p>'
+                 f'<p class="meta">Lista atualizada em {hoje.strftime("%d/%m/%Y")}. Os preços mudam o tempo todo: confira o valor final na loja.</p></div>'
+                 f'<div class="grade">{"".join(card(o) for o in itens)}</div>'
+                 f'<div class="texto"><p>Quer ver mais? Veja <a href="/categoria/{slug(c)}/"><strong>todas as ofertas de {e(c)}</strong></a> '
+                 f'ou entre no nosso grupo do WhatsApp para receber os achadinhos antes de acabarem.</p></div>')
+        escrever(cam, pagina(f"Melhores ofertas de {c} em {quando} | {NOME}", f"As {len(itens)} melhores ofertas de {c} hoje, com desconto real e boas avaliações.", cam,
+                             corpo, f'<script type="application/ld+json">{lista}</script>', cats=cats))
+
     for k, nome in LOJA.items():
         itens = [o for o in ofertas if o["loja"] == k]
         cam = f"/loja/{k}/"
@@ -282,7 +306,7 @@ def main():
 
     sm = "".join(f"<url><loc>{SITE_URL}{u}</loc></url>" for u in urls)
     (SAIDA / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
-    (SAIDA / "robots.txt").write_text(("User-agent: *\nDisallow: /\n" if ESCONDER else f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"), encoding="utf-8")
+    (SAIDA / "robots.txt").write_text(("User-agent: *\nDisallow: /\n" if ESCONDER else f"User-agent: *\nAllow: /\nDisallow: /postar/\nDisallow: /gerador-instagram/\nSitemap: {SITE_URL}/sitemap.xml\n"), encoding="utf-8")
     print(f"Site gerado em {SAIDA}: {len(ofertas)} ofertas, {len(cats)} categorias, {len(urls)} URLs")
 
 
