@@ -21,7 +21,7 @@ EMOJI = {"skincare": "🧴", "maquiagem": "💄", "cabelo": "💇‍♀️", "mo
 e = html.escape
 DEMO = config.MODO_DEMO
 ESCONDER = config.MODO_DEMO or config.MODO_PRIVADO
-FAIXA_DEMO = '<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">🚧 Versão de demonstração: ofertas e preços de exemplo, ainda não são reais.</div>' if DEMO else ('<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">🚧 Site em construção: pré-visualização.</div>' if config.MODO_PRIVADO else "")
+FAIXA_DEMO = '<div style="background:#c9a24b;color:#23231b;text-align:center;padding:8px 12px;font-size:.88rem;font-weight:700">🚧 Versão de demonstração: ofertas e preços de exemplo, ainda não são reais.</div>' if DEMO else ''
 VERSAO_CSS = hashlib.md5((RAIZ / "site" / "estatico" / "estilo.css").read_bytes()).hexdigest()[:8]
 
 JS = """<script>
