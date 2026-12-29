@@ -140,6 +140,53 @@ def escrever(caminho, conteudo):
     p.write_text(conteudo, encoding="utf-8")
 
 
+def pagina_postar(ofertas):
+    """Painel privado para postar no grupo do WhatsApp pelo celular (/postar/). Fora do sitemap, sempre noindex."""
+    from social.whatsapp.mensagem import montar
+    por_cat = {}
+    for o in ofertas:
+        por_cat.setdefault(o["categoria"], []).append(o)
+    ordem = []
+    while any(por_cat.values()):  # intercala categorias p/ variar o grupo
+        for c in sorted(por_cat):
+            if por_cat[c]:
+                ordem.append(por_cat[c].pop(0))
+    cats = sorted({o["categoria"] for o in ofertas})
+    chips = '<button class="chip on" data-c="">Todas</button>' + "".join(
+        f'<button class="chip" data-c="{e(c)}">{EMOJI.get(c, "✨")} {e(c.capitalize())}</button>' for c in cats)
+    cards = []
+    for o in ordem:
+        txt = montar(o)
+        img = f'<img loading="lazy" src="{e(o["imagem"])}" alt="">' if o["imagem"] else '<div class="sem">👜</div>'
+        cards.append(f'''<section class="c" data-id="{e(o["loja"] + ":" + str(o["id_loja"]))}" data-c="{e(o["categoria"])}">{img}
+<pre>{e(txt)}</pre><div class="b"><button class="cp">1. Copiar texto</button>
+<a class="zap" href="https://wa.me/?text={quote(txt)}" target="_blank" rel="noopener">2. Abrir no WhatsApp</a>
+<button class="fz">✅ Já postei</button></div><small>Dica: segure o dedo na foto para salvar e anexar no grupo.</small></section>''')
+    pag = f'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Postar no grupo</title><style>
+body{{font-family:system-ui;background:#fbf3e4;margin:0;padding:14px;color:#23231b}}h1{{color:#4f5130;font-size:1.3rem;margin:4px 0 2px}}
+p.s{{margin:0 0 10px;color:#6b6b58;font-size:.9rem}}.chips{{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}}
+.chip{{white-space:nowrap;border:1px solid #e0d6bd;background:#fff;border-radius:999px;padding:8px 14px;font-size:.9rem}}.chip.on{{background:#4f5130;color:#fff}}
+.c{{background:#fff;border:1px solid #e9e3d3;border-radius:14px;padding:14px;margin:0 auto 14px;max-width:560px;display:grid;gap:10px}}
+.c img{{max-width:240px;width:100%;border-radius:10px;justify-self:center}}.sem{{font-size:4rem;text-align:center}}
+pre{{white-space:pre-wrap;word-break:break-word;font:inherit;background:#e7f7d9;border-radius:10px;padding:12px;margin:0}}
+.b{{display:grid;gap:8px}}button,.b a{{padding:13px;border-radius:12px;border:0;font-weight:700;font-size:1rem;text-align:center;text-decoration:none;background:#e9e3d3;color:#23231b}}
+.zap{{background:#25a244!important;color:#fff!important}}.ok{{background:#4f5130!important;color:#fff!important}}.c.feito{{display:none}}
+small{{color:#8a8a75;text-align:center}}.tools{{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9rem}}.tools button{{padding:8px 12px;font-size:.85rem}}
+</style></head><body><h1>👜 Postar no grupo</h1><p class="s">Toque em copiar, abra o WhatsApp e cole no grupo. Depois toque em “Já postei”.</p>
+<div class="chips">{chips}</div><div class="tools"><span id="n"></span><button id="rs">Mostrar as já postadas</button></div>{"".join(cards)}
+<script>
+var K="postadas",P=JSON.parse(localStorage.getItem(K)||"{{}}"),cat="",ver=false,C=[].slice.call(document.querySelectorAll(".c"));
+function R(){{var n=0;C.forEach(function(c){{var f=P[c.dataset.id],m=(!cat||c.dataset.c==cat)&&(ver||!f);c.style.display=m?"":"none";c.classList.toggle("feito",false);c.querySelector(".fz").textContent=f?"↩️ Desmarcar":"✅ Já postei";if(m)n++}});document.getElementById("n").textContent=n+" ofertas"}}
+C.forEach(function(c){{c.querySelector(".cp").onclick=function(){{var b=this,t=c.querySelector("pre").innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}});b.textContent="Copiado! ✔";b.classList.add("ok")}};
+c.querySelector(".fz").onclick=function(){{if(P[c.dataset.id])delete P[c.dataset.id];else P[c.dataset.id]=1;localStorage.setItem(K,JSON.stringify(P));R()}}}});
+document.querySelectorAll(".chip").forEach(function(b){{b.onclick=function(){{document.querySelectorAll(".chip").forEach(function(x){{x.classList.remove("on")}});b.classList.add("on");cat=b.dataset.c;R()}}}});
+document.getElementById("rs").onclick=function(){{ver=!ver;this.textContent=ver?"Esconder as já postadas":"Mostrar as já postadas";R()}};R();
+</script></body></html>'''
+    (SAIDA / "postar").mkdir()
+    (SAIDA / "postar" / "index.html").write_text(pag, encoding="utf-8")
+
+
 def main():
     con = db.conectar()
     ofertas = [dict(r) for r in con.execute("SELECT * FROM ofertas ORDER BY desconto DESC")]
@@ -207,6 +254,8 @@ def main():
         f'<div class="texto"><h1>Sobre o {NOME}</h1><p>Garimpamos ofertas de beleza e moda feminina e só publicamos o que tem desconto real e boas avaliações.</p></div>', cats=cats))
     escrever("/aviso-afiliado/", pagina(f"Aviso de afiliado | {NOME}", "Como ganhamos comissão com os links.", "/aviso-afiliado/",
         '<div class="texto"><h1>Aviso de afiliado</h1><p>Somos afiliados da Shopee, Shein, Mercado Livre e Amazon. Quando você compra por um link nosso, podemos receber uma comissão, sem custo extra para você. Isso não influencia o preço nem a seleção das ofertas.</p></div>', cats=cats))
+
+    pagina_postar(ofertas)
 
     sm = "".join(f"<url><loc>{SITE_URL}{u}</loc></url>" for u in urls)
     (SAIDA / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
