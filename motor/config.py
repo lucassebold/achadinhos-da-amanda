@@ -18,7 +18,7 @@ _carregar_env()
 
 
 def get(chave, padrao=""):
-    return os.environ.get(chave, padrao)
+    return os.environ.get(chave) or padrao
 
 
 DB_PATH = RAIZ / "dados" / "ofertas.db"
