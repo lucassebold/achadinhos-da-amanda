@@ -28,20 +28,29 @@ JS = """<script>
 (function(){
 var cards=[].slice.call(document.querySelectorAll('.card'));
 var grade=document.querySelector('.grade');
+if(!grade)return;
+var PAG=24,mostrar=PAG,ordem=cards.slice(),q=document.getElementById('q'),mais=document.getElementById('mais');
+function embaralhar(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function tempo(){cards.forEach(function(c){var t=Date.parse(c.dataset.ts);var el=c.querySelector('.tempo');
  if(!t||!el)return;var m=Math.max(1,Math.round((Date.now()-t)/60000));
  el.textContent='há '+(m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d');});}
-tempo();
-var q=document.getElementById('q');
-if(q)q.addEventListener('input',function(){var v=q.value.toLowerCase().trim();
- cards.forEach(function(c){c.style.display=c.dataset.busca.indexOf(v)>-1?'':'none';});});
+function aplicar(){var v=q?q.value.toLowerCase().trim():'';var n=0;
+ ordem.forEach(function(c){grade.appendChild(c);
+  if(v){c.style.display=c.dataset.busca.indexOf(v)>-1?'':'none';return;}
+  c.style.display=(n<mostrar)?'':'none';n++;});
+ if(mais)mais.style.display=(!v&&n>mostrar)?'':'none';}
+function ordenar(k){
+ if(k==='descobrir')ordem=embaralhar(cards.slice());
+ else ordem=cards.slice().sort(function(a,b){
+  if(k==='recentes')return Date.parse(b.dataset.ts)-Date.parse(a.dataset.ts);
+  if(k==='menor')return a.dataset.preco-b.dataset.preco;
+  return b.dataset.off-a.dataset.off;});
+ mostrar=PAG;aplicar();}
 document.querySelectorAll('.abas button').forEach(function(b){b.addEventListener('click',function(){
- document.querySelectorAll('.abas button').forEach(function(x){x.classList.remove('ativo');});b.classList.add('ativo');
- var k=b.dataset.ordem;var arr=cards.slice().sort(function(a,b2){
-  if(k==='recentes')return Date.parse(b2.dataset.ts)-Date.parse(a.dataset.ts);
-  if(k==='menor')return a.dataset.preco-b2.dataset.preco;
-  return b2.dataset.off-a.dataset.off;});
- arr.forEach(function(c){grade.appendChild(c);});});});
+ document.querySelectorAll('.abas button').forEach(function(x){x.classList.remove('ativo');});b.classList.add('ativo');ordenar(b.dataset.ordem);});});
+if(q)q.addEventListener('input',aplicar);
+if(mais)mais.addEventListener('click',function(){mostrar+=PAG;aplicar();});
+tempo();ordenar('descobrir');
 })();
 </script>"""
 
@@ -92,7 +101,7 @@ def card(o):
     de = f'<span class="de">{brl(o["preco_original"])}</span>' if o["preco_original"] else ""
     loja = LOJA.get(o["loja"], o["loja"])
     busca = e(f'{o["titulo"]} {o["categoria"]} {loja}'.lower())
-    return (f'<article class="card" data-busca="{busca}" data-off="{o["desconto"]}" data-preco="{o["preco"]}" data-ts="{e(o["atualizado_em"] or "")}">'
+    return (f'<article class="card" data-busca="{busca}" data-off="{o["desconto"]}" data-preco="{o["preco"]}" data-ts="{e(o.get("primeira_vez") or o["atualizado_em"] or "")}">'
             f'<div class="topo-card"><span class="lj">{loja}</span>'
             f'<a class="zapbtn" href="{e(zap_link(o))}" target="_blank" rel="noopener" title="Compartilhar no WhatsApp">💬</a></div>'
             f'<a class="foto" href="/oferta/{o["slug"]}/">{foto(o)}</a>'
@@ -113,9 +122,11 @@ def lateral(cats, ofertas):
 
 def feed(titulo, itens, cats, ofertas, hero=""):
     if itens:
-        abas = ('<div class="abas"><button class="ativo" data-ordem="destaques">Destaques</button>'
-                '<button data-ordem="recentes">Recentes</button><button data-ordem="menor">Menor preço</button></div>')
-        conteudo = f'{abas}<div class="grade">{"".join(card(o) for o in itens)}</div>'
+        abas = ('<div class="abas"><button class="ativo" data-ordem="descobrir">✨ Descobrir</button>'
+                '<button data-ordem="destaques">Maiores descontos</button><button data-ordem="recentes">Recentes</button>'
+                '<button data-ordem="menor">Menor preço</button></div>')
+        conteudo = (f'{abas}<div class="grade">{"".join(card(o) for o in itens)}</div>'
+                    '<div class="vermais"><button id="mais" class="btn grande">Ver mais ofertas</button></div>')
     else:
         conteudo = '<div class="vazio"><h3>Ofertas em breve</h3><p>Estamos garimpando os primeiros achadinhos. Volte já já!</p></div><div class="grade"></div>'
     return f'{hero}<div class="layout"><section><h2 class="titulo-sec">{e(titulo)}</h2>{conteudo}</section>{lateral(cats, ofertas)}</div>'
@@ -155,7 +166,7 @@ def main():
             f'<div class="bolsa">👜</div></section>'
             '<div class="lojas">' + "".join(f'<a class="l-{k}" href="/loja/{k}/">{v}<small>{LOJA_SUB[k]}</small></a>' for k, v in LOJA.items()) + "</div>")
     escrever("/", pagina(f"{NOME}: ofertas de beleza e moda feminina", "Ofertas de beleza e moda feminina com desconto real: Shopee, Shein, Mercado Livre e Amazon.", "/",
-                         feed("Ofertas em destaque", ofertas[:60], cats, ofertas, hero), cats=cats))
+                         feed("Ofertas para você", ofertas, cats, ofertas, hero), cats=cats))
 
     for c in cats:
         itens = [o for o in ofertas if o["categoria"] == c]
