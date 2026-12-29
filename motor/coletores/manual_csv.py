@@ -32,6 +32,12 @@ class ManualCSV(Coletor):
                 preco, orig = _num(r.get("preco")), _num(r.get("preco_original"))
                 if not preco or not r.get("url"):
                     continue
+                img = (r.get("imagem") or "").strip()
+                if not img and self.prefixo:  # foto local: entrada/imagens-demo/<id>.jpg|png|webp
+                    for ext in ("jpg", "jpeg", "png", "webp"):
+                        if (self.caminho.parent / "imagens-demo" / f"{r['id_loja'].strip()}.{ext}").exists():
+                            img = f"/img/{self.prefixo}{r['id_loja'].strip()}.{ext}"
+                            break
                 out.append({
                     "loja": r["loja"].strip().lower(),
                     "id_loja": self.prefixo + (r.get("id_loja") or r["url"]).strip(),
@@ -40,7 +46,7 @@ class ManualCSV(Coletor):
                     "preco": preco, "preco_original": orig,
                     "desconto": calcular_desconto(preco, orig),
                     "nota": _num(r.get("nota")),
-                    "imagem": (r.get("imagem") or "").strip(),
+                    "imagem": img,
                     "url": r["url"].strip(),
                     "link_afiliado": (r.get("link_afiliado") or "").strip(),
                 })

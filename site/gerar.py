@@ -139,6 +139,12 @@ def main():
     shutil.copy(RAIZ / "site" / "estatico" / "estilo.css", SAIDA / "estilo.css")
     (SAIDA / "gerador-instagram").mkdir()
     shutil.copy(RAIZ / "site" / "estatico" / "gerador-instagram.html", SAIDA / "gerador-instagram" / "index.html")
+    imgs = RAIZ / "entrada" / "imagens-demo"
+    if DEMO and imgs.exists():
+        (SAIDA / "img").mkdir()
+        for f in imgs.iterdir():
+            if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                shutil.copy(f, SAIDA / "img" / f"demo-{f.name}")
     urls = ["/", "/sobre/", "/aviso-afiliado/"]
     cats = sorted({o["categoria"] for o in ofertas if o["categoria"]})
 
