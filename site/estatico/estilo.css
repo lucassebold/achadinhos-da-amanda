@@ -94,3 +94,5 @@ footer a{color:var(--ouro)}
 .flutuante:before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(37,162,68,.5);animation:pulsa 2.6s infinite}
 @keyframes pulsa{70%{box-shadow:0 0 0 14px rgba(37,162,68,0)}100%{box-shadow:0 0 0 0 rgba(37,162,68,0)}}
 @media(prefers-reduced-motion:reduce){.flutuante:before{animation:none}}
+.busca{min-width:0}
+@media(max-width:640px){.topo-linha{gap:10px}.topo-linha>.btn{display:none}.logo{font-size:1.02rem}}
