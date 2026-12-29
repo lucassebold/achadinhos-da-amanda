@@ -65,7 +65,8 @@ def montar(o, usar_ia=False):
         linhas.append(f"💸 de ~{brl(o['preco_original'])}~ por *{brl(o['preco'])}* ({o['desconto']:.0f}% OFF)")
     else:
         linhas.append(f"💸 por *{brl(o['preco'])}*")
-    linhas += [f"🛍️ {LOJA.get(o['loja'], o['loja'])}", "", f"👉 {o['link_afiliado'] or o['url']}", "", "_preço pode variar_"]
+    link = (o["link_afiliado"] or o["url"]).replace("sub_id=site", "sub_id=whatsapp")  # rastreia o canal
+    linhas += [f"🛍️ {LOJA.get(o['loja'], o['loja'])}", "", f"👉 {link}", "", "_preço pode variar_"]
     return "\n".join(linhas)
 
 

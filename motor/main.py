@@ -30,6 +30,9 @@ def rodar(demo=False):
             if aprovada(o, melhor):
                 db.salvar(con, o)
                 salvos += 1
+    if not demo:  # remove ofertas da Shopee antigas, sem o ID de afiliado
+        con.execute("DELETE FROM ofertas WHERE loja='shopee' AND link_afiliado LIKE '%an_redir%' AND link_afiliado NOT LIKE '%affiliate_id=%'")
+        con.commit()
     if not demo:  # remove ofertas que sumiram das fontes ha mais de 3 dias
         con.execute("DELETE FROM ofertas WHERE atualizado_em < datetime('now','-3 days')")
         con.commit()
