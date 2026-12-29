@@ -17,7 +17,7 @@ def main(qtd=8, marcar=True):
         "SELECT * FROM ofertas WHERE publicado_whatsapp=0 ORDER BY desconto DESC LIMIT ?", (qtd,))]
     cards = []
     for i, o in enumerate(ofertas):
-        txt = montar(o)
+        txt = montar(o, usar_ia=True)
         img = f'<img src="{e(o["imagem"])}" alt="">' if o["imagem"] else '<div class="sem">👜</div>'
         baixar = f'<a href="{e(o["imagem"])}" target="_blank" download>Baixar imagem</a>' if o["imagem"] else ""
         cards.append(f'''<section class="c">{img}<pre id="t{i}">{e(txt)}</pre>
