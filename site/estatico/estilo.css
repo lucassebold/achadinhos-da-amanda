@@ -1,0 +1,29 @@
+:root{--oliva:#4f5130;--oliva-esc:#3a3b22;--creme:#fbf3e4;--ouro:#c9a24b;--rosa:#e8798f;--texto:#2b2b22;--card:#fff;--borda:#eadfc6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--creme);color:var(--texto);line-height:1.5}
+a{color:var(--oliva)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.topo{background:var(--oliva);color:var(--creme)}
+header.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;flex-wrap:wrap}
+header.topo a{color:var(--creme);text-decoration:none}
+.logo{font-weight:800;font-size:1.25rem}.logo span{color:var(--ouro)}
+nav a{margin-right:14px;font-size:.95rem}
+.hero{padding:36px 0 12px}.hero h1{margin:0 0 6px;font-size:1.9rem;color:var(--oliva-esc)}
+.hero p{margin:0;color:#5c5c48}
+.btn{display:inline-block;background:var(--rosa);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px}
+.btn.zap{background:#25a244}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:20px 0 40px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--creme)}
+.card h3{font-size:.98rem;margin:4px 0}
+.preco{font-size:1.3rem;font-weight:800;color:var(--oliva-esc)}
+.de{text-decoration:line-through;color:#8a8a75;font-size:.9rem}
+.tag{align-self:flex-start;background:var(--ouro);color:#fff;font-weight:700;font-size:.8rem;padding:2px 10px;border-radius:999px}
+.loja{font-size:.8rem;color:#7a7a62}
+.chips a{display:inline-block;margin:4px 6px 4px 0;padding:6px 14px;border:1px solid var(--oliva);border-radius:999px;text-decoration:none;font-size:.9rem}
+.produto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin:24px 0}
+.produto img{width:100%;border-radius:14px}
+@media(max-width:700px){.produto{grid-template-columns:1fr}}
+.aviso{font-size:.82rem;color:#6d6d58;margin-top:12px}
+footer{background:var(--oliva-esc);color:var(--creme);padding:24px 0;margin-top:40px;font-size:.88rem}
+footer a{color:var(--ouro)}
